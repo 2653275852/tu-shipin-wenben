@@ -12,6 +12,7 @@ from asset_library.services.asset_service import (
     AssetConflictError,
     create_revision,
     get_asset_detail,
+    get_status,
     patch_metadata,
     retry_asset,
 )
@@ -178,6 +179,41 @@ class AssetServiceTests(unittest.TestCase):
             get_asset_detail(self.session, self.context, "asset", "missing")
         with self.assertRaises(LookupError):
             get_asset_detail(self.session, AuthContext("other", "project", "key", "admin"), "asset")
+
+    def test_status_selects_latest_version_when_jobs_share_creation_time(self):
+        self.ready()
+        created_at = datetime(2026, 12, 31, 12, 0, tzinfo=UTC)
+        self.session.add(
+            ProcessingJob(
+                id="z-old-job",
+                version_id="v1",
+                status="succeeded",
+                current_stage="complete",
+                progress=1.0,
+                created_at=created_at,
+            )
+        )
+        self.session.add(AssetVersion(id="v2", asset_id="asset", version_no=2, status="failed"))
+        self.session.flush()
+        self.session.add(
+            ProcessingJob(
+                id="a-new-job",
+                version_id="v2",
+                status="failed",
+                current_stage="embedding",
+                progress=0.7,
+                created_at=created_at,
+                last_error_json={"message": "latest revision failed"},
+            )
+        )
+        self.session.commit()
+        status = get_status(self.session, self.context, "asset")
+        self.assertEqual(status["status"], "ready")
+        self.assertEqual(status["version"], "v1")
+        self.assertEqual(status["error"], {"message": "latest revision failed"})
+        self.assertEqual(status["current_stage"], "embedding")
+        self.assertEqual(status["progress"], 0.7)
+        self.assertTrue(status["retryable"])
 
     def test_manual_retry_preserves_attempt_number_and_budget(self):
         asset, version = self.ready()

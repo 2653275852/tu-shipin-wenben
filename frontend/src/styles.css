@@ -247,9 +247,7 @@ legend {
   border-radius: 7px;
   font-size: 13px;
   color: #bfcfc3;
-  transition:
-    background 0.18s,
-    color 0.18s;
+  transition: opacity 0.18s;
 }
 .sidebar nav a:hover {
   background: #304337;

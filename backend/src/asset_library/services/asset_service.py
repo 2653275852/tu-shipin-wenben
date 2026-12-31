@@ -369,7 +369,11 @@ def get_status(session: Session, context: AuthContext, asset_id: str) -> dict[st
         select(ProcessingJob)
         .join(AssetVersion, AssetVersion.id == ProcessingJob.version_id)
         .where(AssetVersion.asset_id == asset_id)
-        .order_by(ProcessingJob.created_at.desc())
+        .order_by(
+            AssetVersion.version_no.desc(),
+            ProcessingJob.created_at.desc(),
+            ProcessingJob.id.desc(),
+        )
         .limit(1)
     )
     version = _active_version(session, asset)
