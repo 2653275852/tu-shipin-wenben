@@ -1,0 +1,11 @@
+include README.md pyproject.toml .env.example requirements.lock
+recursive-include migrations *.py *.ini
+recursive-include scripts *.py
+recursive-include tests *.py
+prune docs
+prune data
+prune .scratch
+prune 素材库业务方案
+exclude bge-M3.md
+global-exclude *.py[cod]
+global-exclude __pycache__

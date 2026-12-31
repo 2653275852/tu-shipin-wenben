@@ -1,0 +1,28 @@
+# Local configuration, credentials, runtime and environments
+.env
+.env.*
+!.env.example
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+build/
+dist/
+data/
+logs/
+*.db
+*.db-shm
+*.db-wal
+*.log
+
+# Existing reference material and local design documents
+docs/
+*.md
+!README.md
+素材库业务方案/
+.scratch/

@@ -1,0 +1,48 @@
+[build-system]
+requires = ["setuptools>=69", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "tu-shipin-wenben"
+version = "0.1.0"
+description = "Multimodal asset library API with remote model services and Milvus search"
+requires-python = ">=3.11"
+dependencies = [
+  "fastapi>=0.115,<1.0",
+  "uvicorn[standard]>=0.30,<1.0",
+  "pydantic>=2.8,<3.0",
+  "pydantic-settings>=2.4,<3.0",
+  "SQLAlchemy>=2.0,<3.0",
+  "alembic>=1.13,<2.0",
+  "PyMySQL>=1.1,<2.0",
+  "httpx>=0.27,<1.0",
+  "pymilvus>=2.5,<3.0",
+  "cryptography>=43,<47",
+  "python-multipart>=0.0.9,<1.0",
+  "Pillow>=10,<13",
+  "python-docx>=1.1,<2.0",
+]
+
+[project.scripts]
+asset-library-bootstrap = "asset_library.cli:bootstrap_main"
+asset-library-api = "asset_library.cli:api_main"
+asset-library-worker = "asset_library.cli:worker_main"
+
+[project.optional-dependencies]
+dev = ["pytest>=8,<10", "ruff>=0.8,<1", "build>=1.2,<2"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E4", "E7", "E9", "F", "I", "UP"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/conftest.py" = ["E402"]
