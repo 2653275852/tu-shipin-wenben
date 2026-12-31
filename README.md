@@ -1,52 +1,44 @@
 # tu-shipin-wenben
 
-多模态素材库项目，前端与后端分别放在独立的一级目录。
+多模态素材库，前端与后端位于独立的一级目录。
 
 ```text
 本地向量多模态整合/
-├── frontend/              前端管理界面、设计和预览
-│   ├── preview/           可点击 HTML 设计预览
-│   ├── docs/              本地设计说明，不提交到仓库
+├── frontend/        React + TypeScript 管理端
+│   ├── src/         登录、素材、上传、任务、配置及 API 指南
+│   ├── tests/       单元与浏览器测试
 │   └── README.md
-├── backend/               Python 后端项目
-│   ├── src/               FastAPI、业务服务、模型 API 适配、Worker
-│   ├── tests/             自动化测试
-│   ├── migrations/        Alembic 数据库迁移
-│   ├── scripts/           初始化与启动脚本
-│   ├── pyproject.toml     Python 依赖与命令入口
-│   ├── .env.example       后端启动配置示例
+├── backend/         Python FastAPI 与任务 Worker
+│   ├── src/         接口、业务、数据库和远程 API 适配
+│   ├── tests/       后端自动化测试
+│   ├── migrations/  数据库迁移
+│   ├── scripts/     初始化与启动脚本
 │   └── README.md
-├── .github/               仓库自动检查
-├── .gitignore
-├── .gitattributes
+├── .github/         前后端自动检查
 └── README.md
 ```
 
-## 前端
+模型推理全部通过远程 API 调用。Milvus 默认连接 `http://127.0.0.1:19530`。业务数据库默认 SQLite，并支持 MySQL，运行配置保存在数据库并可通过管理端修改。
 
-目前为可点击的管理界面设计预览，尚未接入真实业务 API。
+## 启动
 
-当前本地工作区可以直接打开 `frontend/preview/console-design.html`，或从仓库根目录运行预览服务。设计预览仅保留本地，不随本次目录调整提交，重新克隆仓库时不会包含该 HTML 文件。
-
-```powershell
-py -3.11 -m http.server 4173 --bind 127.0.0.1 --directory frontend/preview
-```
-
-访问 `http://127.0.0.1:4173/console-design.html`。详见 [前端说明](frontend/README.md)。
-
-## 后端
-
-所有后端安装、测试、迁移、API 与 Worker 命令均在 `backend/` 目录运行。
+先按 [后端说明](backend/README.md) 安装依赖、设置加密主密钥、完成数据库迁移和初始化，保存初始化返回的管理员 API Key。然后构建前端。
 
 ```powershell
-Set-Location backend
-py -3.11 -m venv .venv
+Set-Location frontend
+npm ci
+npm run build
+Set-Location ../backend
 .\.venv\Scripts\Activate.ps1
-python -m pip install -e ".[dev]"
+asset-library-api
 ```
 
-后续数据库配置、迁移与启动步骤详见 [后端说明](backend/README.md)。`.env`、SQLite 数据库、上传原件、虚拟环境和构建产物均归后端管理，不提交到 Git。
+管理端访问 `http://127.0.0.1:8000/console/`，使用项目 API Key 登录。模型处理需要另开终端启动 `asset-library-worker`，并提供 Milvus 与对应模型 API。
 
-模型推理全部调用远程 API，Milvus 默认地址为 `http://127.0.0.1:19530`。业务数据库默认 SQLite，并支持 MySQL。
+开发阶段可在 `frontend/` 运行 `npm run dev`，访问 `http://127.0.0.1:5173/console/`。详细开发、部署和测试步骤见 [前端说明](frontend/README.md)。
 
-工作目录中原有的 `bge-M3.md` 和 `素材库业务方案/` 保留原位，它们是用户资料，不属于前后端代码，也不会上传到仓库。
+## 资料与提交范围
+
+仅提交项目源码、依赖锁定、自动检查和必要运行说明。`.env`、密钥、数据库、上传原件、虚拟环境、前端依赖和构建产物不提交。
+
+工作目录中原有的 `bge-M3.md` 与 `素材库业务方案/` 保留原位。前后端设计文档和早期 HTML 预览仅保留本地。

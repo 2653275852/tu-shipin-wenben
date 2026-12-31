@@ -28,3 +28,7 @@ frontend/preview/
 !README.md
 素材库业务方案/
 .scratch/
+node_modules/
+*.tsbuildinfo
+test-results/
+playwright-report/

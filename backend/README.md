@@ -4,7 +4,7 @@
 
 图片、视频、文本和音频素材库的 Python 后端。使用 FastAPI 提供业务接口，通过远程 API 调用 BGE-M3、视觉理解、语音转写和音频分析服务，使用 Milvus 保存向量。
 
-本目录提供后端服务，前端设计与预览位于相邻的 `../frontend/`。API 与任务 Worker 需要部署运行，模型均由外部服务提供。视频抽帧和媒体信息读取使用 FFmpeg，不加载本地模型或模型权重。
+本目录提供后端服务，正式 React 管理端位于相邻的 `../frontend/`。API 与任务 Worker 需要部署运行，模型均由外部服务提供。视频抽帧和媒体信息读取使用 FFmpeg，不加载本地模型或模型权重。
 
 ## 默认配置
 
@@ -83,6 +83,14 @@ asset-library-worker
 ```
 
 API 文档位于 `http://127.0.0.1:8000/docs`，进程健康检查为 `GET /health`。健康检查不代表模型接口或 Milvus 已就绪。SQLite 模式运行单个 Worker，MySQL 8 可通过行锁支持多个 Worker。停止 Worker 后会完成当前任务再退出。
+
+## 前端管理端
+
+在相邻的 `frontend/` 目录运行 `npm ci` 与 `npm run build`，再启动后端。管理端入口为 `http://127.0.0.1:8000/console/`，登录使用初始化生成的项目 API Key。生产通过 Python 同源提供静态文件，不需要额外运行 Node 服务。
+
+部署时保留 `backend/` 与 `frontend/dist/` 相邻结构，构建资源当前不嵌入 Python wheel。前端未构建时 `/console/` 返回 503 并提示构建步骤。管理员可维护实例运行配置、标签和声音授权，普通调用方不能访问管理接口。
+
+管理查询新增 `GET /v1/me`、`GET /v1/assets`、`GET /v1/jobs`、`GET /v1/overview`、`GET /v1/admin/tags` 与 `GET /v1/assets/{asset_id}/versions`，均沿用原有凭据、项目隔离和声音授权规则。管理列表处理状态采用最新可见任务，已发布版本独立显示。原有状态接口继续保持旧版可用语义。
 
 ## 数据库配置与管理
 
