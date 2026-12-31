@@ -22,6 +22,8 @@ logs/
 
 # Existing reference material and local design documents
 docs/
+frontend/preview/
+.venv-previous/
 *.md
 !README.md
 素材库业务方案/
